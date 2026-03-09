@@ -1,0 +1,57 @@
+# ── 依赖 ──────────────────────────────────────────────────────
+node_modules/
+backend/node_modules/
+
+# ── 前端构建产物 ───────────────────────────────────────────────
+dist/
+dist-ssr/
+build/
+.vite/
+
+# ── 后端运行时数据 ─────────────────────────────────────────────
+# 数据库文件（包含用户数据，不应提交）
+backend/db/ailaw.json
+
+# 上传的案卷文件
+backend/uploads/
+
+# ── 环境变量（含 API Key，严禁提交）──────────────────────────────
+.env
+.env.local
+.env.*.local
+backend/.env
+# .env.example 保留（作为配置模板）
+
+# ── 日志 ──────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# ── 编辑器 / IDE ───────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── 操作系统 ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ── TypeScript 增量编译缓存 ────────────────────────────────────
+*.tsbuildinfo
+
+# ── 测试覆盖率 ─────────────────────────────────────────────────
+coverage/
+
+# ── Vercel / 部署平台 ──────────────────────────────────────────
+.vercel
