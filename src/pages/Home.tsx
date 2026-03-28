@@ -17,10 +17,10 @@ const Home: React.FC = () => {
           <span>法律垂域大模型驱动</span>
         </div>
         <Title level={1} style={{ fontSize: '3.5rem', margin: 0, fontWeight: 800, letterSpacing: '-0.02em' }}>
-          数智衡刑 <span className="text-blue-600">AI 辅助判决系统</span>
+          数智衡刑 <span className="text-blue-600">智能办案辅助系统</span>
         </Title>
         <Paragraph className="text-xl text-gray-500 max-w-2xl">
-          基于深度学习的法律大模型，为司法人员提供智能化的案件要点提取、量刑辅助及类案推送服务，提升司法效率与公正性。
+          基于法律垂域大模型，为司法人员提供案件要素提取、相关法条判断与类案推送服务，提升办案效率与研判质量。
         </Paragraph>
         <div className="flex gap-4 mt-4">
           <Button 
@@ -47,9 +47,9 @@ const Home: React.FC = () => {
           description="自动分析案情文本，快速提取关键法律事实与情节，生成结构化案情摘要。"
         />
         <FeatureCard 
-          icon={<Scale className="text-purple-600" size={32} />}
-          title="精准量刑辅助"
-          description="基于海量判决文书数据，结合法律法规，提供科学、客观的量刑建议范围。"
+          icon={<Scale className="text-teal-600" size={32} />}
+          title="相关法条判断"
+          description="根据案件关键事实自动匹配高相关法条，并给出适用关联说明，辅助法条检索与审查。"
         />
         <FeatureCard 
           icon={<Gavel className="text-orange-600" size={32} />}

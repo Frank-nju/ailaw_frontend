@@ -1,6 +1,6 @@
-# 数智衡刑 —— AI 辅助判决系统
+# 数智衡刑 —— 智能办案辅助系统
 
-基于 **React + Vite + Ant Design** 前端 与 **Node.js + Express + SQLite** 后端的全栈法律 AI 应用。
+基于 **React + Vite + Ant Design** 前端 与 **Node.js + Express + LowDB** 后端的全栈法律 AI 应用。
 
 ## 目录结构
 
@@ -19,12 +19,12 @@ ailaw_frontend/          # 前端（Vite + React）
 
 backend/                 # 后端（Express + SQLite）
 ├── routes/
-│   ├── analyze.js       POST /api/analyze
-│   └── history.js       GET/DELETE /api/history
+│   ├── analyze.js       POST /api/analyze/extract|legal|cases
+│   └── history.js       POST/GET/DELETE /api/history
 ├── utils/
 │   └── aiClient.js      AI API 客户端（兼容 OpenAI 格式）
 ├── db/
-│   └── database.js      SQLite 初始化
+│   └── database.js      LowDB 初始化
 ├── server.js
 ├── .env.example         环境变量模板
 └── package.json
@@ -76,12 +76,15 @@ npm run dev       # 监听 http://localhost:5173
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/api/health` | 健康检查 |
-| POST | `/api/analyze` | 提交案情（JSON 或 FormData + 文件） |
+| POST | `/api/analyze/extract` | 案件要素提取（JSON 或 FormData + 文件） |
+| POST | `/api/analyze/legal` | 相关法条判断（JSON 或 FormData + 文件） |
+| POST | `/api/analyze/cases` | 类案推送（JSON 或 FormData + 文件） |
+| POST | `/api/history` | 保存完整分析结果 |
 | GET | `/api/history` | 分页查询历史记录 |
 | GET | `/api/history/:id` | 查询单条详情 |
 | DELETE | `/api/history/:id` | 删除历史记录 |
 
-### POST /api/analyze
+### POST /api/analyze/extract
 
 **JSON 请求：**
 ```json
@@ -95,18 +98,20 @@ npm run dev       # 监听 http://localhost:5173
 **响应：**
 ```json
 {
-  "id": "uuid",
-  "createdAt": "ISO时间",
   "result": {
-    "points": [...],
-    "sentencing": { "recommendation": "...", "basis": [...], "factors": [...] },
-    "cases": [...]
+    "points": [...]
   }
 }
 ```
 
+`/api/analyze/legal` 响应结构：`{ result: { legalBasis: [...] } }`。
+
+`/api/analyze/cases` 响应结构：`{ result: { similarCases: [...] } }`。
+
+说明：前端默认按顺序调用三接口（先 `extract`，再并行 `legal` 与 `cases`），并将合并结果通过 `POST /api/history` 持久化。
+
 ## 技术栈
 
 - **前端**：React 18 · TypeScript · Vite · Ant Design 5 · Tailwind CSS · React Router 6
-- **后端**：Node.js · Express 4 · better-sqlite3 · multer · axios · dotenv
+- **后端**：Node.js · Express 4 · lowdb · multer · axios · dotenv
 - **AI**：兼容 OpenAI Chat Completions API 格式

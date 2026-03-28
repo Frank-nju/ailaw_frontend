@@ -5,15 +5,10 @@ export interface AnalysisPoint {
   content: string;
 }
 
-export interface SentencingFactor {
-  name: string;
-  impact: string;
-}
-
-export interface AnalysisSentencing {
-  recommendation: string;
-  basis: string[];
-  factors: SentencingFactor[];
+export interface LegalBasis {
+  title: string;
+  content: string;
+  reason: string;
 }
 
 export interface SimilarCase {
@@ -27,14 +22,17 @@ export interface SimilarCase {
 
 export interface AnalysisResult {
   points: AnalysisPoint[];
-  sentencing: AnalysisSentencing;
-  cases: SimilarCase[];
+  legalBasis: LegalBasis[];
+  similarCases: SimilarCase[];
 }
 
 export interface AnalysisResponse {
+  result: AnalysisResult;
+}
+
+export interface SaveHistoryResponse {
   id: string;
   createdAt: string;
-  result: AnalysisResult;
 }
 
 export interface HistoryItem {
@@ -73,30 +71,52 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 // ─── 案件分析 ────────────────────────────────────────────────
 
 /**
- * 以纯文本提交案情进行分析
+ * 使用 FormData 提交（含文件可选）
  */
-export async function analyzeCase(caseText: string): Promise<AnalysisResponse> {
-  return request<AnalysisResponse>('/analyze', {
-    method: 'POST',
-    body: JSON.stringify({ caseText }),
-  });
-}
-
-/**
- * 以 FormData 提交（含文件）
- */
-export async function analyzeCaseWithFile(
-  caseText: string,
-  file?: File
-): Promise<AnalysisResponse> {
+async function postAnalyzeWithFile<T>(path: string, caseText: string, file?: File): Promise<T> {
   const form = new FormData();
   form.append('caseText', caseText);
   if (file) form.append('file', file);
 
-  const res = await fetch(`${BASE}/analyze`, { method: 'POST', body: form });
+  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form });
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error || `请求失败 (${res.status})`);
-  return data as AnalysisResponse;
+  return data as T;
+}
+
+/**
+ * 案件要素提取
+ */
+export async function analyzeExtractWithFile(caseText: string, file?: File): Promise<{ result: { points: AnalysisPoint[] } }> {
+  return postAnalyzeWithFile('/analyze/extract', caseText, file);
+}
+
+/**
+ * 相关法条判断
+ */
+export async function analyzeLegalWithFile(caseText: string, file?: File): Promise<{ result: { legalBasis: LegalBasis[] } }> {
+  return postAnalyzeWithFile('/analyze/legal', caseText, file);
+}
+
+/**
+ * 类案推送
+ */
+export async function analyzeCasesWithFile(caseText: string, file?: File): Promise<{ result: { similarCases: SimilarCase[] } }> {
+  return postAnalyzeWithFile('/analyze/cases', caseText, file);
+}
+
+/**
+ * 保存完整分析历史记录
+ */
+export async function saveHistoryRecord(
+  caseText: string,
+  fileName: string | null,
+  result: AnalysisResult
+): Promise<SaveHistoryResponse> {
+  return request<SaveHistoryResponse>('/history', {
+    method: 'POST',
+    body: JSON.stringify({ caseText, fileName, result }),
+  });
 }
 
 // ─── 历史记录 ────────────────────────────────────────────────

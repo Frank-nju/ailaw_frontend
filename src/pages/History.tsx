@@ -79,7 +79,7 @@ const History: React.FC = () => {
       <Spin spinning={loading}>
         {items.length === 0 && !loading ? (
           <Card>
-            <Empty description="暂无历史记录，请前往「案件分析」进行分析" />
+            <Empty description="暂无历史记录，请前往「智能办案辅助」进行分析" />
           </Card>
         ) : (
           <>
@@ -191,29 +191,25 @@ const History: React.FC = () => {
                 },
                 {
                   key: '2',
-                  label: <span className="flex items-center gap-1"><Scale size={14} /> 量刑</span>,
+                  label: <span className="flex items-center gap-1"><Scale size={14} /> 法条</span>,
                   children: (
                     <div>
-                      <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100">
-                        <Text type="secondary" className="block mb-1">AI 建议量刑范围</Text>
-                        <Title level={4} style={{ margin: 0, color: '#1677ff' }}>
-                          {detail.result.sentencing.recommendation}
-                        </Title>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {detail.result.sentencing.factors.map((f, i) => (
-                          <Tag key={i} color="geekblue">{f.name}：{f.impact}</Tag>
+                      <div className="flex flex-col gap-2">
+                        {detail.result.legalBasis.map((item, idx) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
+                            <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 border-b border-gray-200">
+                              <Gavel size={13} className="text-blue-500 shrink-0" />
+                              <Text strong className="text-xs text-blue-700">{item.title}</Text>
+                            </div>
+                            <div className="px-3 py-2">
+                              <Text className="text-gray-600 text-xs leading-relaxed whitespace-pre-wrap">{item.content}</Text>
+                              <div className="mt-2 text-xs text-gray-500">
+                                <span className="font-medium text-gray-700">关联理由：</span>{item.reason}
+                              </div>
+                            </div>
+                          </div>
                         ))}
                       </div>
-                      <List
-                        size="small"
-                        dataSource={detail.result.sentencing.basis}
-                        renderItem={(item) => (
-                          <List.Item>
-                            <Text className="text-gray-600"><Gavel size={13} className="inline mr-1" />{item}</Text>
-                          </List.Item>
-                        )}
-                      />
                     </div>
                   ),
                 },
@@ -222,7 +218,7 @@ const History: React.FC = () => {
                   label: <span className="flex items-center gap-1"><Gavel size={14} /> 类案</span>,
                   children: (
                     <List
-                      dataSource={detail.result.cases}
+                      dataSource={detail.result.similarCases}
                       renderItem={(item) => (
                         <List.Item className="bg-gray-50 mb-3 rounded-lg p-3 border border-gray-100">
                           <div className="w-full">

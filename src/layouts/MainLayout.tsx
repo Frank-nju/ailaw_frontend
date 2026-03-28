@@ -21,7 +21,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     {
       key: '/analysis',
       icon: <FileText size={18} />,
-      label: '案件分析',
+      label: '智能办案辅助',
     },
     {
       key: '/history',

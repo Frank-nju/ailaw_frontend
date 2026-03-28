@@ -8,6 +8,10 @@ const __dirname = path.dirname(__filename);
 
 const DB_PATH = path.join(__dirname, 'ailaw.json');
 
+/**
+ * history[i].result_json 结构（字符串化 JSON）：
+ * { points: [], legalBasis: [], similarCases: [] }
+ */
 /** @type {Low<{ history: Array }>} */
 let db;
 

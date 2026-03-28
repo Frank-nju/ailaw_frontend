@@ -10,6 +10,7 @@ import {
   List, 
   Alert,
   Spin,
+  Empty,
   message
 } from 'antd';
 import type { UploadFile } from 'antd';
@@ -17,10 +18,15 @@ import {
   Inbox, 
   Sparkles, 
   FileText, 
-  Scale, 
+  Scale,
   Gavel
 } from 'lucide-react';
-import { analyzeCaseWithFile } from '../services/api';
+import {
+  analyzeCasesWithFile,
+  analyzeExtractWithFile,
+  analyzeLegalWithFile,
+  saveHistoryRecord,
+} from '../services/api';
 import type { AnalysisResult } from '../services/api';
 
 const { Title, Text, Paragraph } = Typography;
@@ -28,32 +34,94 @@ const { TextArea } = Input;
 const { Dragger } = Upload;
 
 const Analysis: React.FC = () => {
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [activeTab, setActiveTab] = useState('1');
   const [caseText, setCaseText] = useState('被告人张三于2025年1月1日在北京市朝阳区某商场盗窃他人财物，涉案金额共计人民币5000元。被告人归案后如实供述自己的罪行，系坦白。被告人已退赔被害人全部损失并取得谅解。');
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
+  const [sectionLoading, setSectionLoading] = useState({ legal: false, cases: false });
 
   const handleAnalyze = async () => {
     if (!caseText.trim() && fileList.length === 0) {
       message.warning('请输入案情描述或上传案卷文件');
       return;
     }
-    setLoading(true);
+    setIsAnalyzing(true);
+    setInitialLoading(true);
+    setSectionLoading({ legal: false, cases: false });
     setResult(null);
-    setStatusMsg('大模型正在阅读案卷并提取关键信息...');
+    setStatusMsg('正在提取案件要素...');
 
     try {
       const file = fileList[0]?.originFileObj as File | undefined;
-      const res = await analyzeCaseWithFile(caseText, file);
-      setResult(res.result);
+      const fileName = file?.name || null;
+
+      const extractRes = await analyzeExtractWithFile(caseText, file);
+      setResult({
+        points: extractRes.result.points,
+        legalBasis: [],
+        similarCases: [],
+      });
+      setInitialLoading(false);
+      setSectionLoading({ legal: true, cases: true });
+      setStatusMsg('要素提取完成，正在补充法条判断与类案推送...');
+
+      const legalTask = analyzeLegalWithFile(caseText, file)
+        .then((res) => {
+          setResult((prev) => {
+            if (!prev) return prev;
+            return { ...prev, legalBasis: res.result.legalBasis };
+          });
+          return res;
+        })
+        .catch((err: any) => {
+          message.warning(err.message || '法条判断暂时失败');
+          return null;
+        })
+        .finally(() => {
+          setSectionLoading((prev) => ({ ...prev, legal: false }));
+        });
+
+      const casesTask = analyzeCasesWithFile(caseText, file)
+        .then((res) => {
+          setResult((prev) => {
+            if (!prev) return prev;
+            return { ...prev, similarCases: res.result.similarCases };
+          });
+          return res;
+        })
+        .catch((err: any) => {
+          message.warning(err.message || '类案推送暂时失败');
+          return null;
+        })
+        .finally(() => {
+          setSectionLoading((prev) => ({ ...prev, cases: false }));
+        });
+
+      const [legalRes, casesRes] = await Promise.all([legalTask, casesTask]);
+
+      const merged: AnalysisResult = {
+        points: extractRes.result.points,
+        legalBasis: legalRes?.result.legalBasis ?? [],
+        similarCases: casesRes?.result.similarCases ?? [],
+      };
+
+      setResult(merged);
+      if (legalRes && casesRes) {
+        await saveHistoryRecord(caseText, fileName, merged);
+        message.success('分析完成');
+      } else {
+        message.warning('已返回部分结果，可稍后重试未完成模块');
+      }
+
       setActiveTab('1');
-      message.success('分析完成');
     } catch (err: any) {
       message.error(err.message || '分析失败，请检查后端服务是否启动');
+      setInitialLoading(false);
     } finally {
-      setLoading(false);
+      setIsAnalyzing(false);
       setStatusMsg('');
     }
   };
@@ -117,12 +185,12 @@ const Analysis: React.FC = () => {
               type="primary" 
               size="large" 
               icon={<Sparkles size={18} />} 
-              loading={loading}
+              loading={isAnalyzing}
               onClick={handleAnalyze}
               className="mt-2 h-12 bg-blue-600"
               block
             >
-              {loading ? '正在分析案情...' : '开始智能分析'}
+              {isAnalyzing ? '正在分析案情...' : '开始智能分析'}
             </Button>
           </div>
         </Card>
@@ -130,7 +198,7 @@ const Analysis: React.FC = () => {
 
       {/* Right Column: Results */}
       <div className="lg:col-span-7">
-        {loading ? (
+        {initialLoading ? (
           <Card className="h-full flex items-center justify-center min-h-[500px]" bordered={false}>
             <div className="text-center">
               <Spin size="large" />
@@ -139,6 +207,14 @@ const Analysis: React.FC = () => {
           </Card>
         ) : result ? (
           <Card className="h-full shadow-sm" bordered={false} bodyStyle={{ padding: 0 }}>
+            {isAnalyzing && (
+              <Alert
+                message={statusMsg || '正在补充分析结果...'}
+                type="info"
+                showIcon
+                className="m-4"
+              />
+            )}
             <Tabs 
               activeKey={activeTab} 
               onChange={setActiveTab}
@@ -151,7 +227,7 @@ const Analysis: React.FC = () => {
                   label: <span className="flex items-center gap-2"><FileText size={16}/> 要点提取</span>,
                   children: (
                     <div className="p-6 animate-fade-in">
-                      <Title level={4} className="mb-4">关键法律事实</Title>
+                      <Title level={4} className="mb-4">案件要素提取</Title>
                       <List
                         dataSource={result.points}
                         renderItem={(item) => (
@@ -170,35 +246,35 @@ const Analysis: React.FC = () => {
                 },
                 {
                   key: '2',
-                  label: <span className="flex items-center gap-2"><Scale size={16}/> 量刑辅助</span>,
+                  label: <span className="flex items-center gap-2"><Scale size={16}/> 法条判断</span>,
                   children: (
                     <div className="p-6 animate-fade-in">
-                      <div className="bg-blue-50 p-6 rounded-xl mb-6 border border-blue-100">
-                        <Text type="secondary" className="block mb-2">AI 建议量刑范围</Text>
-                        <Title level={2} style={{ margin: 0, color: '#1677ff' }}>
-                          {result.sentencing.recommendation}
-                        </Title>
-                      </div>
-
-                      <Title level={5} className="mb-3">量刑因子分析</Title>
-                      <div className="flex flex-wrap gap-2 mb-6">
-                        {result.sentencing.factors.map((factor, idx) => (
-                          <Tag key={idx} color="geekblue" className="px-3 py-1 text-sm rounded-full">
-                            {factor.name} : {factor.impact}
-                          </Tag>
+                      {sectionLoading.legal && result.legalBasis.length === 0 && (
+                        <div className="py-8 text-center">
+                          <Spin />
+                          <div className="text-gray-500 mt-2">法条判断处理中...</div>
+                        </div>
+                      )}
+                      {!sectionLoading.legal && result.legalBasis.length === 0 && (
+                        <Empty description="暂无法条判断结果" />
+                      )}
+                      <Title level={5} className="mb-3">相关法条</Title>
+                      <div className="flex flex-col gap-3">
+                        {result.legalBasis.map((item, idx) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
+                            <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 border-b border-gray-200">
+                              <Gavel size={14} className="text-blue-500 shrink-0" />
+                              <Text strong className="text-sm text-blue-700">{item.title}</Text>
+                            </div>
+                            <div className="px-3 py-2">
+                              <Text className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{item.content}</Text>
+                              <div className="mt-2 text-sm text-gray-500">
+                                <span className="font-medium text-gray-700">关联理由：</span>{item.reason}
+                              </div>
+                            </div>
+                          </div>
                         ))}
                       </div>
-
-                      <Title level={5} className="mb-3">法律依据</Title>
-                      <List
-                        size="small"
-                        dataSource={result.sentencing.basis}
-                        renderItem={(item) => (
-                          <List.Item>
-                            <Text className="text-gray-600"><Gavel size={14} className="inline mr-2"/>{item}</Text>
-                          </List.Item>
-                        )}
-                      />
                     </div>
                   ),
                 },
@@ -207,9 +283,18 @@ const Analysis: React.FC = () => {
                   label: <span className="flex items-center gap-2"><Gavel size={16}/> 类案推送</span>,
                   children: (
                     <div className="p-6 animate-fade-in">
+                      {sectionLoading.cases && result.similarCases.length === 0 && (
+                        <div className="py-8 text-center">
+                          <Spin />
+                          <div className="text-gray-500 mt-2">类案推送处理中...</div>
+                        </div>
+                      )}
+                      {!sectionLoading.cases && result.similarCases.length === 0 && (
+                        <Empty description="暂无类案推送结果" />
+                      )}
                       <List
                         itemLayout="vertical"
-                        dataSource={result.cases}
+                        dataSource={result.similarCases}
                         renderItem={(item) => (
                           <List.Item className="bg-gray-50 mb-4 rounded-lg p-4 border border-gray-100 hover:shadow-md transition-all">
                             <div className="flex justify-between items-start mb-2">
@@ -241,7 +326,7 @@ const Analysis: React.FC = () => {
               </div>
               <Title level={3} className="text-gray-700">等待分析</Title>
               <Paragraph className="text-gray-500">
-                请在左侧输入案情或上传案卷文件，点击“开始智能分析”获取辅助判决结果。
+                请在左侧输入案情或上传案卷文件，点击“开始智能分析”获取要素提取、法条判断与类案推送结果。
               </Paragraph>
             </div>
           </Card>
