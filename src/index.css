@@ -221,9 +221,18 @@ body {
 .hero-p  { opacity: 0; animation: fadeInUp 0.9s ease-out 0.52s forwards; }
 .hero-btn{ opacity: 0; animation: fadeInUp 0.9s ease-out 0.70s forwards; }
 
-/* 滚动进入 — 缓慢淡入 */
-.section-animate { opacity: 0; transition: opacity 0.9s ease; }
+/* 滚动进入 — 淡入 */
+.section-animate { opacity: 0; transition: opacity 0.7s ease; }
 .section-animate.visible { opacity: 1; }
+
+/* 文字逐层出现 */
+.reveal { opacity: 0; }
+.section-animate.visible .reveal { animation: fadeInUp 0.65s ease-out forwards; }
+.section-animate.visible .reveal-d0 { animation-delay: 0.05s; }
+.section-animate.visible .reveal-d1 { animation-delay: 0.18s; }
+.section-animate.visible .reveal-d2 { animation-delay: 0.32s; }
+.section-animate.visible .reveal-d3 { animation-delay: 0.46s; }
+.section-animate.visible .reveal-d4 { animation-delay: 0.58s; }
 
 /* 骨架脉冲 */
 @keyframes pulse {

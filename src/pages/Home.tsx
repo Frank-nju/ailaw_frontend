@@ -18,9 +18,9 @@ const Home: React.FC = () => {
   const [caseInput, setCaseInput] = useState('');
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState(0);
+  const [activeSection, setActiveSection] = useState(window.location.hash === '#about' ? 1 : 0);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
-  const pageRef = useRef(0);
+  const pageRef = useRef(window.location.hash === '#about' ? 1 : 0);
 
   // IntersectionObserver — 触发 section 淡入动画
   useEffect(() => {
@@ -33,13 +33,14 @@ const Home: React.FC = () => {
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.12 }
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   const scrollToSection = (i: number) => {
+    if (i === pageRef.current) return;
     pageRef.current = i;
     setActiveSection(i);
     sectionsRef.current[i]?.scrollIntoView({ behavior: 'smooth' });
@@ -60,15 +61,18 @@ const Home: React.FC = () => {
         locked = true; acc = 0; pageRef.current++;
         sectionsRef.current[pageRef.current]?.scrollIntoView({ behavior: 'smooth' });
         setActiveSection(pageRef.current);
+        setTimeout(unlock, 1200);
       } else if (acc < -50) {
         if (pageRef.current <= 0) { acc = 0; return; }
         locked = true; acc = 0; pageRef.current--;
         sectionsRef.current[pageRef.current]?.scrollIntoView({ behavior: 'smooth' });
         setActiveSection(pageRef.current);
+        setTimeout(unlock, 1200);
       }
     };
 
-    const onScrollEnd = () => { locked = false; };
+    const unlock = () => { locked = false; };
+    const onScrollEnd = () => unlock();
 
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scrollend', onScrollEnd);
@@ -159,12 +163,12 @@ const Home: React.FC = () => {
       {/* Page 2: 关于我们 */}
       <section id="about" ref={(el) => { sectionsRef.current[1] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: '10.5vw', top: '13%', maxWidth: '50vw', zIndex: 1 }}>
-          <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>关于我们</h2>
-          <div style={{ color: '#9d5711', fontSize: '1.1vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '1.8em', textTransform: 'uppercase' }}>about Us</div>
-          <p style={{ color: '#fff', fontSize: '1.37vw', fontWeight: 300, lineHeight: 1.8, marginBottom: '1.4em' }}>
+          <h2 className="reveal reveal-d0" style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>关于我们</h2>
+          <div className="reveal reveal-d1" style={{ color: '#9d5711', fontSize: '1.1vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '1.8em', textTransform: 'uppercase' }}>about Us</div>
+          <p className="reveal reveal-d2" style={{ color: '#fff', fontSize: '1.37vw', fontWeight: 300, lineHeight: 1.8, marginBottom: '1.4em' }}>
             我们源于一个朴素的信念：技术应当让司法更公正，而非更复杂。自项目启动以来，我们始终聚焦司法智能化的落地场景，致力于成为基层司法工作者的智能办案伙伴。我们不只解决单点问题，更注重让AI真正融入一线办案流程，让每一次裁决都有据可依。
           </p>
-          <p style={{ color: '#fff', fontSize: '1.37vw', fontWeight: 300, lineHeight: 1.8, margin: 0 }}>
+          <p className="reveal reveal-d3" style={{ color: '#fff', fontSize: '1.37vw', fontWeight: 300, lineHeight: 1.8, margin: 0 }}>
             专业：扎根刑事裁判逻辑，做司法AI领域的深耕者。<br/>
             务实：从一线办案需求出发，打造可落地的轻量化方案。<br/>
             透明：AI辅助意见全程可追溯、可解释，拒绝黑箱算法。<br/>
@@ -187,14 +191,14 @@ const Home: React.FC = () => {
       <section ref={(el) => { sectionsRef.current[2] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: '#efefef', display: 'flex', alignItems: 'center', padding: '5vh 10.5vw' }}>
         <div style={{ width: '100%', display: 'flex', gap: '4vw', alignItems: 'flex-start' }}>
           <div style={{ flexShrink: 0, width: '16vw' }}>
-            <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#000', margin: '0 0 0.3em' }}>智能办案辅助</h2>
-            <div style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.12em', lineHeight: 1.5, textTransform: 'uppercase' }}>Intelligent Case<br/>Assistance</div>
+            <h2 className="reveal reveal-d0" style={{ fontSize: '2vw', fontWeight: 700, color: '#000', margin: '0 0 0.3em' }}>智能办案辅助</h2>
+            <div className="reveal reveal-d1" style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.12em', lineHeight: 1.5, textTransform: 'uppercase' }}>Intelligent Case<br/>Assistance</div>
           </div>
           <div style={{ flex: 1 }}>
-            <p style={{ color: '#000', fontSize: '1.56vw', fontWeight: 300, lineHeight: 1.6, margin: '0 0 2em' }}>
+            <p className="reveal reveal-d2" style={{ color: '#000', fontSize: '1.56vw', fontWeight: 300, lineHeight: 1.6, margin: '0 0 2em' }}>
               智能办案辅助系统融合刑事裁判逻辑与AI语义检索技术，围绕"检索—分析—输出—校验"四大环节，为司法工作者提供可追溯、可解释的量刑辅助方案。不是冷冰冰的黑箱算法，而是看得见推演过程的智能助手。
             </p>
-            <div style={{ background: '#fff', borderRadius: 8, padding: '1.5em', boxShadow: '0 2px 12px rgba(0,0,0,0.08)' }}>
+            <div className="reveal reveal-d3" style={{ background: '#fff', borderRadius: 8, padding: '1.5em', boxShadow: '0 2px 12px rgba(0,0,0,0.08)' }}>
               <div style={{ fontSize: '1.1vw', color: '#555', marginBottom: '0.8em', fontWeight: 500 }}>快速开始 → 进入完整分析页面</div>
               <textarea value={caseInput} onChange={e => setCaseInput(e.target.value)} placeholder="请输入案情描述..." rows={3} style={{ width: '100%', resize: 'none', border: '1px solid #e0d8cc', borderRadius: 6, padding: '0.8em', fontSize: '1.1vw', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', color: '#333', lineHeight: 1.6 }} />
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.8em' }}>
@@ -207,16 +211,16 @@ const Home: React.FC = () => {
 
       {/* Page 4: 往期案例 */}
       <section ref={(el) => { sectionsRef.current[3] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '5vh 10.5vw' }}>
-        <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>往期案例</h2>
-        <div style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '3vh', textTransform: 'uppercase' }}>Previous stories</div>
+        <h2 className="reveal reveal-d0" style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>往期案例</h2>
+        <div className="reveal reveal-d1" style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '3vh', textTransform: 'uppercase' }}>Previous stories</div>
 
         {historyLoading ? (
           [0,1,2,3].map(i => (
             <div key={i} style={{ height: '5vh', borderBottom: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', borderRadius: 4, marginTop: '1vh', animation: 'pulse 1.5s ease-in-out infinite' }} />
           ))
         ) : history.length > 0 ? (
-          history.map((item) => (
-            <div key={item.id} onClick={() => navigate('/history', { state: { highlightId: item.id } })} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2vh 0', borderBottom: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer' }}>
+          history.map((item, idx) => (
+            <div key={item.id} onClick={() => navigate('/history', { state: { highlightId: item.id } })} className="reveal" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2vh 0', borderBottom: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', animationDelay: `${0.35 + idx * 0.14}s` }}>
               <span style={{ color: '#fff', fontSize: '1.6vw', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '80%' }}>{item.case_text.slice(0, 45)}{item.case_text.length > 45 ? '...' : ''}</span>
               <button style={{ width: '4.5vw', minWidth: 44, height: '3.2vh', minHeight: 28, borderRadius: 6, background: '#87582f', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0, marginLeft: '2vw' }}><ArrowRight size={16} color="#fff" /></button>
             </div>
