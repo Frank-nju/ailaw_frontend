@@ -8,6 +8,7 @@ const { Header, Content } = Layout;
 
 const NAV_ITEMS = [
   { key: '/', label: '首页' },
+  { key: '/#about', label: '关于我们' },
   { key: '/analysis', label: '智能办案辅助' },
   { key: '/history', label: '往期案例' },
 ];
@@ -42,6 +43,18 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
   }, [location.pathname]);
 
+  const handleNavClick = (key: string) => {
+    if (key === '/#about') {
+      if (location.pathname === '/') {
+        document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate('/#about');
+      }
+    } else {
+      navigate(key);
+    }
+  };
+
   return (
     <Layout style={{ background: 'transparent', minHeight: '100vh' }}>
       <Header style={{
@@ -52,11 +65,12 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       }}>
         <nav style={{ display: 'flex', gap: 48, flex: 1, justifyContent: 'center' }}>
           {NAV_ITEMS.map(item => {
-            const isActive = location.pathname === item.key;
+            const pathOnly = item.key.split('#')[0];
+            const isActive = location.pathname === pathOnly;
             return (
             <span
               key={item.key}
-              onClick={() => navigate(item.key)}
+              onClick={() => handleNavClick(item.key)}
               style={{
                 color: isActive ? '#d4a76a' : 'rgba(255,255,255,0.75)',
                 fontSize: 14, cursor: 'pointer', letterSpacing: '0.04em',
