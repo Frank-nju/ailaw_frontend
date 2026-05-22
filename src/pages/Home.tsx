@@ -11,42 +11,78 @@ const FEATURES = [
   { icon: <ShieldCheck size={22} />, title: '合规风险校验', desc: 'AI辅助意见全程透明化标注，可追溯、可解释。' },
 ];
 
-function useVisible() {
-  const ref = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.10 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return { ref, visible };
-}
+const SECTION_LABELS = ['首页', '关于我们', '智能办案辅助', '往期案例'];
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
   const [caseInput, setCaseInput] = useState('');
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [activeSection, setActiveSection] = useState(0);
+  const sectionsRef = useRef<(HTMLElement | null)[]>([]);
+  const pageRef = useRef(0);
 
-  const s2 = useVisible();
-  const s3 = useVisible();
-  const s4 = useVisible();
+  // IntersectionObserver — 触发 section 淡入动画
+  useEffect(() => {
+    const els = sectionsRef.current.filter(Boolean) as HTMLElement[];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            (e.target as HTMLElement).classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (i: number) => {
+    pageRef.current = i;
+    setActiveSection(i);
+    sectionsRef.current[i]?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // 全屏翻页 — 侦测滚轮信号即锁定切换到下一页
+  useEffect(() => {
+    let locked = false;
+    let acc = 0;
+    const total = 3;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (locked) return;
+      acc += e.deltaY;
+      if (acc > 50) {
+        if (pageRef.current >= total) { acc = 0; return; }
+        locked = true; acc = 0; pageRef.current++;
+        sectionsRef.current[pageRef.current]?.scrollIntoView({ behavior: 'smooth' });
+        setActiveSection(pageRef.current);
+      } else if (acc < -50) {
+        if (pageRef.current <= 0) { acc = 0; return; }
+        locked = true; acc = 0; pageRef.current--;
+        sectionsRef.current[pageRef.current]?.scrollIntoView({ behavior: 'smooth' });
+        setActiveSection(pageRef.current);
+      }
+    };
+
+    const onScrollEnd = () => { locked = false; };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('scrollend', onScrollEnd);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('scrollend', onScrollEnd);
+    };
+  }, []);
 
   useEffect(() => {
     fetchHistory(1, 4)
       .then(r => setHistory(r.data))
       .catch(() => {})
       .finally(() => setHistoryLoading(false));
-  }, []);
-
-  // 全屏滚动 — CSS scroll-snap，仅首页生效
-  useEffect(() => {
-    const html = document.documentElement;
-    const oldSnap = html.style.scrollSnapType;
-    html.style.scrollSnapType = 'y mandatory';
-    return () => { html.style.scrollSnapType = oldSnap; };
   }, []);
 
   const handleAnalyze = () => {
@@ -56,8 +92,33 @@ const Home: React.FC = () => {
   return (
     <div>
 
+      {/* 左侧导航点 */}
+      <nav aria-label="页面导航" style={{
+        position: 'fixed', left: '2vw', top: '50%', transform: 'translateY(-50%)',
+        display: 'flex', flexDirection: 'column', gap: '2.2vh', zIndex: 100,
+      }}>
+        {SECTION_LABELS.map((label, i) => (
+          <button
+            key={i}
+            onClick={() => scrollToSection(i)}
+            title={label}
+            style={{
+              width: activeSection === i ? 10 : 6,
+              height: activeSection === i ? 10 : 6,
+              borderRadius: '50%',
+              border: 'none',
+              background: activeSection === i ? '#9d5711' : 'rgba(180,140,90,0.4)',
+              boxShadow: activeSection === i ? '0 0 8px rgba(157,87,17,0.5)' : 'none',
+              cursor: 'pointer',
+              padding: 0,
+              transition: 'all 0.5s cubic-bezier(0.25,1,0.5,1)',
+            }}
+          />
+        ))}
+      </nav>
+
       {/* Page 1: Hero */}
-      <section style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', position: 'relative', overflow: 'hidden', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column' }}>
+      <section ref={(el) => { sectionsRef.current[0] = el; }} style={{ height: '100vh', minHeight: 600, position: 'relative', overflow: 'hidden', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column' }}>
         <img src="/design_imgs/canva_C.jpg" alt="" style={{ position: 'absolute', top: '-3%', left: '-3%', width: '106%', height: '106%', objectFit: 'cover', objectPosition: 'center 30%', opacity: 0.92 }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(95deg,rgba(7,7,11,0.82) 0%,rgba(7,7,11,0.55) 55%,rgba(7,7,11,0.05) 100%)' }} />
 
@@ -96,7 +157,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Page 2: 关于我们 */}
-      <section id="about" ref={s2.ref as any} className={`section-animate${s2.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', scrollMarginTop: 56, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', position: 'relative', overflow: 'hidden' }}>
+      <section id="about" ref={(el) => { sectionsRef.current[1] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: '10.5vw', top: '13%', maxWidth: '50vw', zIndex: 1 }}>
           <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>关于我们</h2>
           <div style={{ color: '#9d5711', fontSize: '1.1vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '1.8em', textTransform: 'uppercase' }}>about Us</div>
@@ -111,19 +172,19 @@ const Home: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ position: 'absolute', left: '65.3%', right: '3.9%', top: '12.2%', bottom: '10%', borderRadius: 8, overflow: 'hidden', boxShadow: '0 12px 48px rgba(0,0,0,0.5)' }}>
-          <img src="/design_imgs/canva_B.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '85% 50%' }} />
+        <div style={{ position: 'absolute', left: '65.3%', right: '3.9%', top: '12.2%', bottom: '10%', borderRadius: 8, overflow: 'hidden', boxShadow: '0 12px 48px rgba(0,0,0,0.5)', background: '#1a1008' }}>
+          <img src="/design_imgs/canva_B.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 50%' }} />
         </div>
 
-        <div style={{ position: 'absolute', left: '49%', right: '14%', top: '63%', bottom: '14%', background: '#fff', borderRadius: 8, padding: '1.2em 1.4em', boxShadow: '0 4px 20px rgba(0,0,0,0.22)', zIndex: 2, display: 'flex', alignItems: 'center' }}>
-          <p style={{ color: '#323232', fontSize: '1vw', lineHeight: 1.75, margin: 0, fontWeight: 300 }}>
+        <div style={{ position: 'absolute', left: '42%', right: '16%', top: '80%', bottom: '6%', background: '#fff', borderRadius: 8, padding: '0.8em 1.2em', boxShadow: '0 4px 20px rgba(0,0,0,0.22)', zIndex: 2, display: 'flex', alignItems: 'center' }}>
+          <p style={{ color: '#323232', fontSize: '1.05vw', lineHeight: 1.7, margin: 0, fontWeight: 300 }}>
             运用前沿的AI技术与扎实的刑事裁判知识，为司法工作者提供精准、可解释、高效的量刑辅助方案，让每一次裁决都在数智支撑下行稳致远。
           </p>
         </div>
       </section>
 
       {/* Page 3: 智能办案辅助 */}
-      <section ref={s3.ref as any} className={`section-animate${s3.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', background: '#efefef', display: 'flex', alignItems: 'center', padding: '5vh 10.5vw' }}>
+      <section ref={(el) => { sectionsRef.current[2] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: '#efefef', display: 'flex', alignItems: 'center', padding: '5vh 10.5vw' }}>
         <div style={{ width: '100%', display: 'flex', gap: '4vw', alignItems: 'flex-start' }}>
           <div style={{ flexShrink: 0, width: '16vw' }}>
             <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#000', margin: '0 0 0.3em' }}>智能办案辅助</h2>
@@ -145,7 +206,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Page 4: 往期案例 */}
-      <section ref={s4.ref as any} className={`section-animate${s4.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '5vh 10.5vw' }}>
+      <section ref={(el) => { sectionsRef.current[3] = el; }} className="section-animate" style={{ height: '100vh', minHeight: 600, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '5vh 10.5vw' }}>
         <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>往期案例</h2>
         <div style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '3vh', textTransform: 'uppercase' }}>Previous stories</div>
 

@@ -65,8 +65,8 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       }}>
         <nav style={{ display: 'flex', gap: 48, flex: 1, justifyContent: 'center' }}>
           {NAV_ITEMS.map(item => {
-            const pathOnly = item.key.split('#')[0];
-            const isActive = location.pathname === pathOnly;
+            const isHashLink = item.key.includes('#');
+            const isActive = isHashLink ? false : location.pathname === item.key;
             return (
             <span
               key={item.key}
