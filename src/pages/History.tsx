@@ -222,14 +222,13 @@ const History: React.FC = () => {
                       renderItem={(item) => (
                         <List.Item className="bg-gray-50 mb-3 rounded-lg p-3 border border-gray-100">
                           <div className="w-full">
-                            <div className="flex justify-between items-start mb-1">
-                              <Text strong className="text-blue-700">{item.title}</Text>
-                              <Tag color="orange">相似度 {item.similarity}%</Tag>
+                            <div className="mb-1">
+                              <Text strong className="text-blue-700">{item.caseName}</Text>
                             </div>
-                            <Text type="secondary" className="text-xs block mb-1">{item.caseNo}</Text>
-                            <div className="mb-1"><Text strong>判决：</Text><Text>{item.result}</Text></div>
-                            <div className="text-sm text-gray-500">
-                              <span className="font-medium text-gray-700">推荐理由：</span>{item.reason}
+                            <div className="text-xs text-gray-600 leading-6">
+                              <div><span className="font-medium text-gray-700">裁判机关：</span>{item.court}</div>
+                              <div><span className="font-medium text-gray-700">案号：</span>{item.caseNo}</div>
+                              <div><span className="font-medium text-gray-700">裁判日期：</span>{item.judgmentDate}</div>
                             </div>
                           </div>
                         </List.Item>

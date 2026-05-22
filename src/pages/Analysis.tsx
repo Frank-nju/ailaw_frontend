@@ -297,17 +297,13 @@ const Analysis: React.FC = () => {
                         dataSource={result.similarCases}
                         renderItem={(item) => (
                           <List.Item className="bg-gray-50 mb-4 rounded-lg p-4 border border-gray-100 hover:shadow-md transition-all">
-                            <div className="flex justify-between items-start mb-2">
-                              <Title level={5} style={{ margin: 0 }} className="text-blue-700">{item.title}</Title>
-                              <Tag color="orange">相似度 {item.similarity}%</Tag>
-                            </div>
-                            <Text type="secondary" className="block mb-2 text-xs">{item.caseNo}</Text>
                             <div className="mb-2">
-                              <Text strong>判决结果：</Text>
-                              <Text>{item.result}</Text>
+                              <Title level={5} style={{ margin: 0 }} className="text-blue-700">{item.caseName}</Title>
                             </div>
-                            <div className="bg-white p-2 rounded border border-gray-100 text-sm text-gray-500">
-                              <span className="font-medium text-gray-700">推荐理由：</span>{item.reason}
+                            <div className="bg-white p-3 rounded border border-gray-100 text-sm text-gray-600">
+                              <div className="mb-1"><span className="font-medium text-gray-700">裁判机关：</span>{item.court}</div>
+                              <div className="mb-1"><span className="font-medium text-gray-700">案号：</span>{item.caseNo}</div>
+                              <div><span className="font-medium text-gray-700">裁判日期：</span>{item.judgmentDate}</div>
                             </div>
                           </List.Item>
                         )}

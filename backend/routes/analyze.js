@@ -3,15 +3,16 @@ import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import { v4 as uuidv4 } from 'uuid';
 import {
   chatCompletion,
   EXTRACTION_PROMPT,
   LEGAL_PROMPT,
-  CASES_PROMPT,
 } from '../utils/aiClient.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const CASES_LIBRARY_PATH = path.join(__dirname, '..', 'db', 'cases-library.json');
 
 const router = express.Router();
 
@@ -78,6 +79,27 @@ async function analyzeByPrompt(prompt, caseText) {
   return parseAiJson(aiContent);
 }
 
+function readCasesLibrary() {
+  try {
+    const raw = fs.readFileSync(CASES_LIBRARY_PATH, 'utf-8');
+    const parsed = JSON.parse(raw);
+    const cases = Array.isArray(parsed?.cases) ? parsed.cases : [];
+
+    return cases
+      .filter((item) => item && item.caseName && item.court && item.caseNo && item.judgmentDate)
+      .map((item, idx) => ({
+        id: item.id || `LOCAL-${idx + 1}`,
+        caseName: item.caseName,
+        court: item.court,
+        caseNo: item.caseNo,
+        judgmentDate: item.judgmentDate,
+      }));
+  } catch (error) {
+    console.error('[案件库读取失败]', error);
+    return [];
+  }
+}
+
 // ── POST /api/analyze/extract ───────────────────────────────
 router.post('/extract', upload.single('file'), async (req, res, next) => {
   try {
@@ -124,10 +146,10 @@ router.post('/cases', upload.single('file'), async (req, res, next) => {
       return res.status(400).json({ error: '请输入案情描述或上传案卷文件' });
     }
 
-    const result = await analyzeByPrompt(CASES_PROMPT, caseText);
+    const similarCases = readCasesLibrary();
     res.json({
       result: {
-        similarCases: Array.isArray(result.similarCases) ? result.similarCases : [],
+        similarCases,
       },
     });
   } catch (err) {

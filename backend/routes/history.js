@@ -22,9 +22,17 @@ function normalizeResult(raw) {
         })
       : []);
 
-  const similarCases = Array.isArray(raw?.similarCases)
+  const sourceCases = Array.isArray(raw?.similarCases)
     ? raw.similarCases
     : (Array.isArray(raw?.cases) ? raw.cases : []);
+
+  const similarCases = sourceCases.map((item, idx) => ({
+    id: item?.id || `HISTORY-${idx + 1}`,
+    caseName: item?.caseName || item?.title || '',
+    court: item?.court || '',
+    caseNo: item?.caseNo || '',
+    judgmentDate: item?.judgmentDate || '',
+  }));
 
   return { points, legalBasis, similarCases };
 }

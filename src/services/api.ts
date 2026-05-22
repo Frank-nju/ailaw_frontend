@@ -13,11 +13,10 @@ export interface LegalBasis {
 
 export interface SimilarCase {
   id: string;
-  title: string;
+  caseName: string;
+  court: string;
   caseNo: string;
-  similarity: number;
-  result: string;
-  reason: string;
+  judgmentDate: string;
 }
 
 export interface AnalysisResult {

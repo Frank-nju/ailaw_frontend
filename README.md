@@ -108,6 +108,20 @@ npm run dev       # 监听 http://localhost:5173
 
 `/api/analyze/cases` 响应结构：`{ result: { similarCases: [...] } }`。
 
+`similarCases` 字段结构：
+
+```json
+{
+  "id": "CASE-001",
+  "caseName": "案件名称",
+  "court": "裁判机关",
+  "caseNo": "案号",
+  "judgmentDate": "裁判日期"
+}
+```
+
+类案数据来源：`backend/db/cases-library.json`。该文件由你手工维护真实案件信息，系统会直接读取并展示。
+
 说明：前端默认按顺序调用三接口（先 `extract`，再并行 `legal` 与 `cases`），并将合并结果通过 `POST /api/history` 持久化。
 
 ## 技术栈
