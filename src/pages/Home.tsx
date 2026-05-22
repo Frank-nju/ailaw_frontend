@@ -41,6 +41,14 @@ const Home: React.FC = () => {
       .finally(() => setHistoryLoading(false));
   }, []);
 
+  // 全屏滚动 — CSS scroll-snap，仅首页生效
+  useEffect(() => {
+    const html = document.documentElement;
+    const oldSnap = html.style.scrollSnapType;
+    html.style.scrollSnapType = 'y mandatory';
+    return () => { html.style.scrollSnapType = oldSnap; };
+  }, []);
+
   const handleAnalyze = () => {
     navigate('/analysis', caseInput.trim() ? { state: { caseText: caseInput } } : undefined);
   };
@@ -49,7 +57,7 @@ const Home: React.FC = () => {
     <div>
 
       {/* Page 1: Hero */}
-      <section style={{ height: '100vh', minHeight: 600, position: 'relative', overflow: 'hidden', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column' }}>
+      <section style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', position: 'relative', overflow: 'hidden', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column' }}>
         <img src="/design_imgs/canva_C.jpg" alt="" style={{ position: 'absolute', top: '-3%', left: '-3%', width: '106%', height: '106%', objectFit: 'cover', objectPosition: 'center 30%', opacity: 0.92 }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(95deg,rgba(7,7,11,0.82) 0%,rgba(7,7,11,0.55) 55%,rgba(7,7,11,0.05) 100%)' }} />
 
@@ -88,7 +96,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Page 2: 关于我们 */}
-      <section id="about" ref={s2.ref as any} className={`section-animate${s2.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollMarginTop: 56, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', position: 'relative', overflow: 'hidden' }}>
+      <section id="about" ref={s2.ref as any} className={`section-animate${s2.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', scrollMarginTop: 56, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: '10.5vw', top: '13%', maxWidth: '50vw', zIndex: 1 }}>
           <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>关于我们</h2>
           <div style={{ color: '#9d5711', fontSize: '1.1vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '1.8em', textTransform: 'uppercase' }}>about Us</div>
@@ -115,7 +123,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Page 3: 智能办案辅助 */}
-      <section ref={s3.ref as any} className={`section-animate${s3.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, background: '#efefef', display: 'flex', alignItems: 'center', padding: '5vh 10.5vw' }}>
+      <section ref={s3.ref as any} className={`section-animate${s3.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', background: '#efefef', display: 'flex', alignItems: 'center', padding: '5vh 10.5vw' }}>
         <div style={{ width: '100%', display: 'flex', gap: '4vw', alignItems: 'flex-start' }}>
           <div style={{ flexShrink: 0, width: '16vw' }}>
             <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#000', margin: '0 0 0.3em' }}>智能办案辅助</h2>
@@ -137,7 +145,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Page 4: 往期案例 */}
-      <section ref={s4.ref as any} className={`section-animate${s4.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '5vh 10.5vw' }}>
+      <section ref={s4.ref as any} className={`section-animate${s4.visible ? ' visible' : ''}`} style={{ height: '100vh', minHeight: 600, scrollSnapAlign: 'start', background: 'linear-gradient(90deg,#07070b 0%,#392622 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '5vh 10.5vw' }}>
         <h2 style={{ fontSize: '2vw', fontWeight: 700, color: '#fff', margin: '0 0 0.2em' }}>往期案例</h2>
         <div style={{ color: '#9d5711', fontSize: '1.2vw', fontWeight: 700, letterSpacing: '0.15em', marginBottom: '3vh', textTransform: 'uppercase' }}>Previous stories</div>
 
