@@ -1,111 +1,87 @@
-import React from 'react';
-import { Layout, Menu, Button, theme } from 'antd';
+import React, { useLayoutEffect, useRef } from 'react';
+import { Layout } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Scale, FileText, History, User } from 'lucide-react';
+import { Scale } from 'lucide-react';
+import { gsap } from 'gsap';
 
-const { Header, Content, Footer } = Layout;
+const { Header, Content } = Layout;
+
+const NAV_ITEMS = [
+  { key: '/', label: '首页' },
+  { key: '/analysis', label: '智能办案辅助' },
+  { key: '/history', label: '往期案例' },
+];
 
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const {
-    token: { borderRadiusLG },
-  } = theme.useToken();
+  const isHome = location.pathname === '/';
+  const contentRef = useRef<HTMLDivElement>(null);
+  const prevPath = useRef<string | null>(null);
 
-  const menuItems = [
-    {
-      key: '/',
-      icon: <Scale size={18} />,
-      label: '首页',
-    },
-    {
-      key: '/analysis',
-      icon: <FileText size={18} />,
-      label: '智能办案辅助',
-    },
-    {
-      key: '/history',
-      icon: <History size={18} />,
-      label: '历史记录',
-    },
-  ];
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    gsap.killTweensOf(el);
+
+    const from = prevPath.current;
+    prevPath.current = location.pathname;
+
+    if (!from) {
+      gsap.set(el, { opacity: 0, y: 16 });
+      gsap.to(el, { opacity: 1, y: 0, duration: 0.85, ease: 'power2.out' });
+      return;
+    }
+
+    const isForward = from === '/' && (location.pathname === '/analysis' || location.pathname === '/history');
+
+    gsap.set(el, isForward ? { opacity: 0, x: 48 } : { opacity: 0, y: 10 });
+    gsap.to(el, isForward
+      ? { opacity: 1, x: 0, duration: 0.75, ease: 'power3.out' }
+      : { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }
+    );
+  }, [location.pathname]);
 
   return (
-    <Layout className="min-h-screen" style={{ background: 'var(--law-bg)' }}>
-      <Header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          background: 'linear-gradient(135deg, #1a1210 0%, #392521 100%)',
-          boxShadow: '0 2px 16px rgba(26,18,16,0.30)',
-          padding: '0 24px',
-          position: 'sticky',
-          top: 0,
-          zIndex: 1000,
-          height: 64,
-          borderBottom: '1px solid rgba(212,167,106,0.12)',
-        }}
-      >
-        <div className="flex items-center mr-12 cursor-pointer" onClick={() => navigate('/')}>
-          <div
-            className="w-9 h-9 rounded-lg flex items-center justify-center mr-3"
-            style={{
-              background: 'linear-gradient(135deg, #9d5711 0%, #b87333 100%)',
-              boxShadow: '0 2px 12px rgba(157,87,17,0.30)',
-            }}
-          >
-            <Scale className="text-white" size={20} />
+    <Layout style={{ background: 'transparent', minHeight: '100vh' }}>
+      <Header style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'rgba(10,8,7,0.92)', backdropFilter: 'blur(12px)',
+        padding: '0 48px', position: 'sticky', top: 0, zIndex: 1000,
+        height: 56, borderBottom: '1px solid rgba(212,167,106,0.08)',
+      }}>
+        <nav style={{ display: 'flex', gap: 48, flex: 1, justifyContent: 'center' }}>
+          {NAV_ITEMS.map(item => {
+            const isActive = location.pathname === item.key;
+            return (
+            <span
+              key={item.key}
+              onClick={() => navigate(item.key)}
+              style={{
+                color: isActive ? '#d4a76a' : 'rgba(255,255,255,0.75)',
+                fontSize: 14, cursor: 'pointer', letterSpacing: '0.04em',
+                borderBottom: isActive ? '2px solid #d4a76a' : '2px solid transparent',
+                paddingBottom: 2, transition: 'color 0.35s',
+              }}
+            >
+              {item.label}
+            </span>
+          );})}
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'absolute', right: 48 }}>
+          <Scale size={20} style={{ color: '#d4a76a' }} />
+          <div style={{ lineHeight: 1.2 }}>
+            <div style={{ color: '#d4a76a', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em' }}>LEGAL</div>
+            <div style={{ color: '#d4a76a', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em' }}>SERVICES</div>
           </div>
-          <span className="text-xl font-bold tracking-wide" style={{ color: '#d4a76a', letterSpacing: '0.06em' }}>
-            数智衡刑
-          </span>
-        </div>
-
-        <Menu
-          theme="dark"
-          mode="horizontal"
-          selectedKeys={[location.pathname]}
-          items={menuItems}
-          onClick={({ key }) => navigate(key)}
-          style={{
-            flex: 1,
-            borderBottom: 'none',
-            fontSize: '15px',
-            background: 'transparent',
-          }}
-        />
-
-        <div className="flex items-center gap-4">
-          <Button
-            type="text"
-            icon={<User size={18} />}
-            style={{ color: '#d4a76a' }}
-          >
-            法官助理
-          </Button>
         </div>
       </Header>
 
-      <Content style={{ padding: '24px 48px', marginTop: 0 }}>
-        <div
-          style={{
-            minHeight: 380,
-            background: 'transparent',
-            borderRadius: borderRadiusLG,
-          }}
-        >
+      <Content style={{ padding: isHome ? 0 : '24px 48px' }}>
+        <div key={location.pathname} ref={contentRef}>
           {children}
         </div>
       </Content>
-
-      <Footer style={{
-        textAlign: 'center',
-        color: 'var(--law-muted)',
-        background: '#f5f0ea',
-        borderTop: '1px solid var(--law-border)',
-      }}>
-        数智衡刑 ©2025 Created by AI Law Tech
-      </Footer>
     </Layout>
   );
 };
