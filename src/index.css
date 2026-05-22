@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== 法律模板设计令牌 ===== */
+:root {
+  --law-darkest: #1a1210;
+  --law-dark: #392521;
+  --law-brown: #5c3a2e;
+  --law-mid: #87582f;
+  --law-gold: #9d5711;
+  --law-warm: #b87333;
+  --law-light: #d4a76a;
+  --law-bg: #faf8f5;
+  --law-card: #f5f0ea;
+  --law-border: #e8dfd3;
+  --law-text: #323232;
+  --law-muted: #5d5d5d;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -9,9 +25,11 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f5f7fa;
+  background-color: var(--law-bg);
+  color: var(--law-text);
 }
 
+/* ===== 动画 ===== */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -21,13 +39,95 @@ body {
   animation: fadeIn 0.5s ease-out forwards;
 }
 
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ===== 法律模板通用组件样式 ===== */
+
+/* 卡片微光效果 */
+.law-card-glow {
+  transition: all 0.3s ease;
+  border-color: var(--law-border);
+}
+.law-card-glow:hover {
+  box-shadow: 0 8px 32px rgba(57, 37, 33, 0.10);
+  border-color: var(--law-light);
+  transform: translateY(-2px);
+}
+
+/* 金色强调分割线 */
+.law-divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--law-gold) 50%, transparent 100%);
+  border: none;
+  margin: 0;
+}
+
+/* 标签微章 */
+.law-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(135deg, rgba(157, 87, 17, 0.08) 0%, rgba(57, 37, 33, 0.05) 100%);
+  color: var(--law-gold);
+  border: 1px solid rgba(157, 87, 17, 0.15);
+}
+
+/* 主按钮样式增强 */
+.law-btn-primary {
+  background: linear-gradient(135deg, var(--law-gold) 0%, var(--law-dark) 100%) !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(157, 87, 17, 0.25);
+  transition: all 0.3s ease;
+}
+.law-btn-primary:hover {
+  box-shadow: 0 6px 24px rgba(157, 87, 17, 0.40) !important;
+  transform: translateY(-1px);
+}
+
+/* 法条卡片 */
+.law-article-card {
+  background: linear-gradient(135deg, rgba(57, 37, 33, 0.03) 0%, rgba(157, 87, 17, 0.04) 100%);
+  border: 1px solid var(--law-border);
+  border-left: 3px solid var(--law-gold);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+/* 类案卡片 */
+.law-case-card {
+  background: var(--law-card);
+  border: 1px solid var(--law-border);
+  border-radius: 8px;
+  padding: 16px;
+  transition: all 0.25s ease;
+}
+.law-case-card:hover {
+  box-shadow: 0 4px 20px rgba(57, 37, 33, 0.10);
+  border-color: var(--law-light);
+}
+
+/* ===== Ant Design 全局覆盖（仅在非组件作用域生效） ===== */
+
+/* Tabs 卡片式风格 */
 .custom-tabs .ant-tabs-nav {
   margin-bottom: 0 !important;
 }
 
 .custom-tabs .ant-tabs-content-holder {
   background: #fff;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--law-border);
   border-top: none;
   border-radius: 0 0 8px 8px;
+}
+
+/* Ant Design 主题色彩覆盖 */
+.ant-btn-primary {
+  box-shadow: 0 2px 8px rgba(157, 87, 17, 0.20);
 }
