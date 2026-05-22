@@ -55,3 +55,6 @@ coverage/
 
 # ── Vercel / 部署平台 ──────────────────────────────────────────
 .vercel
+
+# Claude AI 相关文件
+.claude

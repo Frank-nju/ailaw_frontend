@@ -74,11 +74,16 @@ const History: React.FC = () => {
 
   return (
     <div className="py-4">
-      <Title level={3} className="mb-6">分析历史记录</Title>
+      <Title level={3} className="mb-6" style={{ color: 'var(--law-dark)' }}>分析历史记录</Title>
 
       <Spin spinning={loading}>
         {items.length === 0 && !loading ? (
-          <Card>
+          <Card
+            style={{
+              background: 'linear-gradient(135deg, #ffffff 0%, #faf8f5 100%)',
+              borderTop: '3px solid var(--law-gold)',
+            }}
+          >
             <Empty description="暂无历史记录，请前往「智能办案辅助」进行分析" />
           </Card>
         ) : (
@@ -88,20 +93,24 @@ const History: React.FC = () => {
               dataSource={items}
               renderItem={(item) => (
                 <Card
-                  className="mb-3 hover:shadow-md transition-shadow"
+                  className="mb-3 law-card-glow"
                   bordered={false}
-                  style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}
+                  style={{
+                    borderLeft: '3px solid var(--law-gold)',
+                    background: 'linear-gradient(135deg, #ffffff 0%, #faf8f5 100%)',
+                    boxShadow: '0 1px 6px rgba(57,37,33,0.06)',
+                  }}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <FileText size={16} className="text-blue-500 shrink-0" />
-                        <Text strong className="truncate">
+                        <FileText size={16} style={{ color: 'var(--law-gold)', flexShrink: 0 }} />
+                        <Text strong className="truncate" style={{ color: 'var(--law-dark)' }}>
                           {item.case_text?.slice(0, 60) || '（无案情文本）'}
                           {(item.case_text?.length ?? 0) > 60 ? '...' : ''}
                         </Text>
                         {item.file_name && (
-                          <Tag color="blue" className="shrink-0">{item.file_name}</Tag>
+                          <Tag color="gold" className="shrink-0">{item.file_name}</Tag>
                         )}
                       </div>
                       <Text type="secondary" className="text-xs">
@@ -152,7 +161,7 @@ const History: React.FC = () => {
 
       {/* 详情弹窗 */}
       <Modal
-        title="分析结果详情"
+        title={<span style={{ color: 'var(--law-dark)' }}>分析结果详情</span>}
         open={detailOpen}
         onCancel={() => setDetailOpen(false)}
         footer={null}
@@ -163,9 +172,15 @@ const History: React.FC = () => {
           <div className="text-center py-12"><Spin size="large" /></div>
         ) : detail ? (
           <div>
-            <div className="bg-gray-50 rounded-lg p-3 mb-4">
+            <div
+              className="rounded-lg p-3 mb-4"
+              style={{
+                background: 'var(--law-card)',
+                borderLeft: '3px solid var(--law-gold)',
+              }}
+            >
               <Text type="secondary">案情摘要：</Text>
-              <Paragraph className="mb-0 mt-1">{detail.case_text}</Paragraph>
+              <Paragraph className="mb-0 mt-1" style={{ color: 'var(--law-text)' }}>{detail.case_text}</Paragraph>
             </div>
             <Tabs
               type="card"
@@ -179,10 +194,10 @@ const History: React.FC = () => {
                       renderItem={(item) => (
                         <List.Item className="border-b border-gray-100 py-2">
                           <div className="flex gap-2 items-start">
-                            <Tag color={item.type === 'fact' ? 'blue' : 'green'} className="mt-0.5 shrink-0">
+                            <Tag color={item.type === 'fact' ? 'gold' : '#5c3a2e'} className="mt-0.5 shrink-0">
                               {item.type === 'fact' ? '事实' : '情节'}
                             </Tag>
-                            <Text>{item.content}</Text>
+                            <Text style={{ color: 'var(--law-text)' }}>{item.content}</Text>
                           </div>
                         </List.Item>
                       )}
@@ -196,16 +211,21 @@ const History: React.FC = () => {
                     <div>
                       <div className="flex flex-col gap-2">
                         {detail.result.legalBasis.map((item, idx) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
-                            <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 border-b border-gray-200">
-                              <Gavel size={13} className="text-blue-500 shrink-0" />
-                              <Text strong className="text-xs text-blue-700">{item.title}</Text>
+                          <div key={idx} className="law-article-card">
+                            <div style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              marginBottom: 6,
+                              paddingBottom: 6,
+                              borderBottom: '1px solid var(--law-border)',
+                            }}>
+                              <Gavel size={13} style={{ color: 'var(--law-gold)', flexShrink: 0 }} />
+                              <Text strong style={{ fontSize: 12, color: 'var(--law-gold)' }}>{item.title}</Text>
                             </div>
-                            <div className="px-3 py-2">
-                              <Text className="text-gray-600 text-xs leading-relaxed whitespace-pre-wrap">{item.content}</Text>
-                              <div className="mt-2 text-xs text-gray-500">
-                                <span className="font-medium text-gray-700">关联理由：</span>{item.reason}
-                              </div>
+                            <Text style={{ color: 'var(--law-muted)', fontSize: 12, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{item.content}</Text>
+                            <div className="mt-2" style={{ fontSize: 12, color: 'var(--law-muted)' }}>
+                              <span style={{ fontWeight: 500, color: 'var(--law-text)' }}>关联理由：</span>{item.reason}
                             </div>
                           </div>
                         ))}
@@ -220,15 +240,15 @@ const History: React.FC = () => {
                     <List
                       dataSource={detail.result.similarCases}
                       renderItem={(item) => (
-                        <List.Item className="bg-gray-50 mb-3 rounded-lg p-3 border border-gray-100">
+                        <List.Item className="law-case-card mb-3">
                           <div className="w-full">
                             <div className="mb-1">
-                              <Text strong className="text-blue-700">{item.caseName}</Text>
+                              <Text strong style={{ color: 'var(--law-gold)' }}>{item.caseName}</Text>
                             </div>
-                            <div className="text-xs text-gray-600 leading-6">
-                              <div><span className="font-medium text-gray-700">裁判机关：</span>{item.court}</div>
-                              <div><span className="font-medium text-gray-700">案号：</span>{item.caseNo}</div>
-                              <div><span className="font-medium text-gray-700">裁判日期：</span>{item.judgmentDate}</div>
+                            <div style={{ fontSize: 12, color: 'var(--law-muted)', lineHeight: 1.8 }}>
+                              <div><span style={{ fontWeight: 500, color: 'var(--law-text)' }}>裁判机关：</span>{item.court}</div>
+                              <div><span style={{ fontWeight: 500, color: 'var(--law-text)' }}>案号：</span>{item.caseNo}</div>
+                              <div><span style={{ fontWeight: 500, color: 'var(--law-text)' }}>裁判日期：</span>{item.judgmentDate}</div>
                             </div>
                           </div>
                         </List.Item>
