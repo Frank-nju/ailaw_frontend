@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== 法律模板设计令牌 ===== */
+/* ================================================================
+   设计令牌 — 精确取自 SVG 设计稿
+   ================================================================ */
 :root {
   --law-darkest: #1a1210;
   --law-dark: #392521;
@@ -16,37 +18,99 @@
   --law-border: #e8dfd3;
   --law-text: #323232;
   --law-muted: #5d5d5d;
+
+  /* SVG 精确渐变色值 */
+  --law-hero-start: #07070b;
+  --law-hero-end: #392622;
+  --law-cta-start: #503128;
+  --law-cta-end: #8c5b2d;
 }
+
+/* ================================================================
+   全局
+   ================================================================ */
+html { scroll-behavior: smooth; }
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700;900&display=swap');
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--law-bg);
   color: var(--law-text);
+  background: var(--law-bg);
 }
 
-/* ===== 动画 ===== */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ================================================================
+   板块容器
+   ================================================================ */
+.law-section {
+  padding: 80px 48px;
+  scroll-margin-top: 64px;
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+.law-container {
+  max-width: 1024px;
+  margin: 0 auto;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.law-section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--law-dark);
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
 }
 
-/* ===== 法律模板通用组件样式 ===== */
+.law-section-subtitle {
+  text-align: center;
+  color: var(--law-muted);
+  font-size: 1.05rem;
+  max-width: 540px;
+  margin: 0 auto 48px;
+}
 
-/* 卡片微光效果 */
+/* ================================================================
+   英雄区 — 精确匹配 SVG Section 1 (Y=0-576)
+   背景：暗海军蓝渐变 + 58% 黑色叠加层
+   ================================================================ */
+.law-hero {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(180deg,
+    #07070b 0%,
+    #0e0c10 20%,
+    #191413 40%,
+    #261d1a 60%,
+    #30221e 80%,
+    #392622 100%
+  );
+}
+
+.law-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  pointer-events: none;
+}
+
+.law-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ================================================================
+   通用组件
+   ================================================================ */
+
+/* 卡片 */
 .law-card-glow {
   transition: all 0.3s ease;
   border-color: var(--law-border);
@@ -57,15 +121,16 @@ body {
   transform: translateY(-2px);
 }
 
-/* 金色强调分割线 */
+/* 金线分割 */
 .law-divider {
   height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--law-gold) 50%, transparent 100%);
+  width: 200px;
   border: none;
-  margin: 0;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent 0%, var(--law-gold) 50%, transparent 100%);
 }
 
-/* 标签微章 */
+/* 徽章 */
 .law-badge {
   display: inline-flex;
   align-items: center;
@@ -74,26 +139,26 @@ body {
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 500;
-  background: linear-gradient(135deg, rgba(157, 87, 17, 0.08) 0%, rgba(57, 37, 33, 0.05) 100%);
+  background: linear-gradient(135deg, rgba(157,87,17,0.08) 0%, rgba(57,37,33,0.05) 100%);
   color: var(--law-gold);
-  border: 1px solid rgba(157, 87, 17, 0.15);
+  border: 1px solid rgba(157,87,17,0.15);
 }
 
-/* 主按钮样式增强 */
+/* 主按钮 */
 .law-btn-primary {
   background: linear-gradient(135deg, var(--law-gold) 0%, var(--law-dark) 100%) !important;
   border: none !important;
-  box-shadow: 0 4px 16px rgba(157, 87, 17, 0.25);
+  box-shadow: 0 4px 16px rgba(157,87,17,0.25);
   transition: all 0.3s ease;
 }
 .law-btn-primary:hover {
-  box-shadow: 0 6px 24px rgba(157, 87, 17, 0.40) !important;
+  box-shadow: 0 6px 24px rgba(157,87,17,0.40) !important;
   transform: translateY(-1px);
 }
 
 /* 法条卡片 */
 .law-article-card {
-  background: linear-gradient(135deg, rgba(57, 37, 33, 0.03) 0%, rgba(157, 87, 17, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(57,37,33,0.03) 0%, rgba(157,87,17,0.04) 100%);
   border: 1px solid var(--law-border);
   border-left: 3px solid var(--law-gold);
   border-radius: 6px;
@@ -109,25 +174,91 @@ body {
   transition: all 0.25s ease;
 }
 .law-case-card:hover {
-  box-shadow: 0 4px 20px rgba(57, 37, 33, 0.10);
+  box-shadow: 0 4px 20px rgba(57,37,33,0.10);
   border-color: var(--law-light);
 }
 
-/* ===== Ant Design 全局覆盖（仅在非组件作用域生效） ===== */
-
-/* Tabs 卡片式风格 */
-.custom-tabs .ant-tabs-nav {
-  margin-bottom: 0 !important;
+/* 页面标题栏 */
+.law-page-header {
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(57,37,33,0.03) 0%, rgba(157,87,17,0.06) 100%);
+  border-left: 4px solid var(--law-gold);
 }
 
+/* CTA 区（Section 4 暗底）使用金色边框徽章 */
+.law-badge-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(135deg, rgba(157,87,17,0.12) 0%, rgba(212,167,106,0.08) 100%);
+  color: var(--law-light);
+  border: 1px solid rgba(212,167,106,0.30);
+}
+
+/* ================================================================
+   动画
+   ================================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+
+/* Hero 分层淡入 — 缓慢展开 */
+.hero-h1 { opacity: 0; animation: fadeInUp 0.9s ease-out 0.12s forwards; }
+.hero-h2 { opacity: 0; animation: fadeInUp 0.9s ease-out 0.32s forwards; }
+.hero-p  { opacity: 0; animation: fadeInUp 0.9s ease-out 0.52s forwards; }
+.hero-btn{ opacity: 0; animation: fadeInUp 0.9s ease-out 0.70s forwards; }
+
+/* 滚动进入 — 缓慢淡入 */
+.section-animate { opacity: 0; transition: opacity 0.9s ease; }
+.section-animate.visible { opacity: 1; }
+
+/* 骨架脉冲 */
+@keyframes pulse {
+  0%,100% { opacity: 0.4; }
+  50%      { opacity: 0.8; }
+}
+
+/* CTA 按钮 — 丝滑 hover */
+.cta-btn {
+  transition: box-shadow 0.35s, transform 0.35s cubic-bezier(0.25,1,0.5,1);
+}
+.cta-btn:hover { transform: translateX(5px); box-shadow: 0 6px 28px rgba(140,91,45,0.45); }
+.cta-btn:active { transform: scale(0.98); transition: transform 0.1s; }
+.cta-btn svg { transition: transform 0.4s cubic-bezier(0.25,1,0.5,1); }
+.cta-btn:hover svg { transform: translateX(7px); }
+
+/* ================================================================
+   Ant Design 覆盖
+   ================================================================ */
+.custom-tabs .ant-tabs-nav { margin-bottom: 0 !important; }
 .custom-tabs .ant-tabs-content-holder {
   background: #fff;
   border: 1px solid var(--law-border);
   border-top: none;
   border-radius: 0 0 8px 8px;
 }
+.ant-btn-primary { box-shadow: 0 2px 8px rgba(157,87,17,0.20); }
 
-/* Ant Design 主题色彩覆盖 */
-.ant-btn-primary {
-  box-shadow: 0 2px 8px rgba(157, 87, 17, 0.20);
+/* ================================================================
+   响应式
+   ================================================================ */
+@media (max-width: 768px) {
+  .law-section { padding: 48px 24px; }
+  .law-hero { min-height: 60vh; }
+  .law-section-title { font-size: 1.5rem; }
+  .law-features-grid { flex-direction: column !important; }
+  .law-illustration-panel { min-height: 200px !important; }
 }
