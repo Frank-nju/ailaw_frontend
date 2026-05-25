@@ -3,9 +3,12 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 import { initDb } from './db/database.js';
+import { buildEnhancedKnowledgeBase } from './scripts/buildEnhancedKnowledgeBase.js';
 import analyzeRouter from './routes/analyze.js';
 import historyRouter from './routes/history.js';
+import legalArticlesRouter from './routes/legalArticles.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,10 +49,26 @@ app.use((err, _req, res, _next) => {
 });
 
 // ── 启动 ────────────────────────────────────────────────────
-initDb().then(() => {
+initDb().then(async () => {
+  // 初始化增强版知识库向量存储
+  const vectorStorePath = path.join(__dirname, 'db', 'case-vectors.json');
+  try {
+    if (!fs.existsSync(vectorStorePath)) {
+      console.log('📚  检测到知识库向量文件不存在，正在自动构建...');
+      await buildEnhancedKnowledgeBase();
+    } else {
+      console.log('📚  知识库向量文件已存在，启动时自动加载');
+    }
+  } catch (error) {
+    console.warn('⚠️  知识库构建失败，类案推送将使用降级模式:', error.message);
+  }
+
   app.listen(PORT, () => {
     console.log(`\n✅  数智衡刑后端服务已启动`);
     console.log(`   地址: http://localhost:${PORT}/api`);
     console.log(`   环境: ${process.env.NODE_ENV || 'development'}\n`);
   });
+}).catch(err => {
+  console.error('服务启动失败:', err);
+  process.exit(1);
 });
