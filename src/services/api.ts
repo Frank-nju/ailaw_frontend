@@ -53,9 +53,13 @@ export interface HistoryDetail extends HistoryItem {
   result: AnalysisResult;
 }
 
+import { getUserId } from '../utils/userId';
+
 // ─── API Base URL ────────────────────────────────────────────
 // 开发时通过 Vite proxy 转发到 localhost:3001
-const BASE = '/api';
+// 开发环境走 Vite proxy (/api → localhost:3001)
+// 生产环境可设环境变量 VITE_API_BASE，如 https://xxx.onrender.com/api
+const BASE = import.meta.env.VITE_API_BASE || '/api';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {
@@ -114,20 +118,20 @@ export async function saveHistoryRecord(
 ): Promise<SaveHistoryResponse> {
   return request<SaveHistoryResponse>('/history', {
     method: 'POST',
-    body: JSON.stringify({ caseText, fileName, result }),
+    body: JSON.stringify({ caseText, fileName, result, userId: getUserId() }),
   });
 }
 
 // ─── 历史记录 ────────────────────────────────────────────────
 
 export async function fetchHistory(page = 1, limit = 10): Promise<HistoryListResponse> {
-  return request<HistoryListResponse>(`/history?page=${page}&limit=${limit}`);
+  return request<HistoryListResponse>(`/history?page=${page}&limit=${limit}&userId=${getUserId()}`);
 }
 
 export async function fetchHistoryDetail(id: string): Promise<HistoryDetail> {
-  return request<HistoryDetail>(`/history/${id}`);
+  return request<HistoryDetail>(`/history/${id}?userId=${getUserId()}`);
 }
 
 export async function deleteHistory(id: string): Promise<void> {
-  await request(`/history/${id}`, { method: 'DELETE' });
+  await request(`/history/${id}?userId=${getUserId()}`, { method: 'DELETE' });
 }

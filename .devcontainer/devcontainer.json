@@ -1,0 +1,21 @@
+{
+  "name": "数智衡刑",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+
+  "forwardPorts": [3001, 5173],
+  "portsAttributes": {
+    "3001": { "label": "后端 API", "onAutoForward": "notify" },
+    "5173": { "label": "前端页面", "onAutoForward": "openBrowser" }
+  },
+
+  "onCreateCommand": "cd backend && npm install && cp -n .env.example .env 2>/dev/null; cd .. && npm install",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}
