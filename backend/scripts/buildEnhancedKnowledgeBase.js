@@ -1,5 +1,7 @@
 ﻿/**
- * 鏋勫缓澧炲己鐗堢煡璇嗗簱锛堝悜閲忓寲 + 鏂囨湰绱㈠紩锛? * 鏀寔娣峰悎妫€绱細鍚戦噺鐩镐技搴?+ 鍏抽敭璇嶅尮閰? */
+ * 构建增强版知识库（向量化 + 文本索引）
+ * 支持混合检索：向量相似度 + 关键词匹配
+ */
 
 import 'dotenv/config';
 import fs from 'fs';
@@ -27,13 +29,13 @@ function generateId(prefix) {
 }
 
 /**
- * 浠巆ases-library.json鎻愬彇鏂囨。
+ * 从cases-library.json提取文档
  */
 function extractFromCasesLibrary(data) {
   if (!data || !Array.isArray(data.cases)) return [];
   
   return data.cases.filter(c => c?.caseName).map(c => {
-    // 鏋勯€犳悳绱㈡枃鏈紙鐢ㄤ簬鍏抽敭璇嶅尮閰嶏級
+    // 构造搜索文本（用于关键词匹配）
     const searchText = [
       c.caseName,
       c.court || '',
@@ -45,7 +47,8 @@ function extractFromCasesLibrary(data) {
       (c.laws || []).join(' '),
     ].filter(Boolean).join(' ');
     
-    // 鏋勯€犲悜閲忓寲鏂囨湰锛堟洿绠€娲侊紝閫傚悎embedding锛?    const embeddingText = [
+    // 构造向量化文本（更简洁，适合embedding）
+    const embeddingText = [
       c.caseName,
       c.summary?.slice(0, 200) || '',
       (c.charges || []).join(' '),
@@ -72,7 +75,8 @@ function extractFromCasesLibrary(data) {
 }
 
 /**
- * 浠庡巻鍙茶褰曟彁鍙栨枃妗? */
+ * 从历史记录提取文档
+ */
 function extractFromHistory(data) {
   if (!data || !Array.isArray(data.history)) return [];
   
@@ -87,13 +91,13 @@ function extractFromHistory(data) {
     
     const searchText = [
       h.case_text,
-      points.map(p => p.content).join('锛?),
-      legalBasis.map(l => l.title).join('锛?),
+      points.map(p => p.content).join('；'),
+      legalBasis.map(l => l.title).join('；'),
     ].filter(Boolean).join(' ');
     
     const embeddingText = [
       h.case_text?.slice(0, 300),
-      points.map(p => p.content).join('锛?),
+      points.map(p => p.content).join('；'),
     ].filter(Boolean).join(' ');
     
     return {
@@ -101,7 +105,7 @@ function extractFromHistory(data) {
       text: embeddingText,
       searchText: searchText,
       metadata: {
-        caseName: `鍘嗗彶璁板綍 ${h.id.slice(0, 8)}`,
+        caseName: `历史记录 ${h.id.slice(0, 8)}`,
         court: '',
         caseNo: '',
         judgmentDate: h.created_at || '',
@@ -112,61 +116,65 @@ function extractFromHistory(data) {
 }
 
 export async function buildEnhancedKnowledgeBase() {
-  console.log('=== 寮€濮嬫瀯寤哄寮虹増鐭ヨ瘑搴?===\n');
+  console.log('=== 开始构建增强版知识库 ===\n');
   
   const store = new EnhancedVectorStore();
   
-  // 1. 璇诲彇鏁版嵁婧?  const libraryData = readJson(path.join(DB_DIR, 'cases-library.json'));
+  // 1. 读取数据源
+  const libraryData = readJson(path.join(DB_DIR, 'cases-library.json'));
   const historyData = readJson(path.join(DB_DIR, 'ailaw.json'));
   
-  // 2. 鎻愬彇鏂囨。
+  // 2. 提取文档
   const documents = [
     ...extractFromCasesLibrary(libraryData),
     ...extractFromHistory(historyData),
   ];
   
   if (documents.length === 0) {
-    console.warn('[鐭ヨ瘑搴揮 鏃犳枃妗ｅ彲澶勭悊');
+    console.warn('[知识库] 无文档可处理');
     store.saveToFile(OUTPUT_PATH);
     return store;
   }
   
-  console.log(`[鐭ヨ瘑搴揮 鍏辨彁鍙?${documents.length} 鏉℃枃妗);
-  console.log(`  - 妗堜緥搴? ${extractFromCasesLibrary(libraryData).length} 鏉);
-  console.log(`  - 鍘嗗彶璁板綍: ${extractFromHistory(historyData).length} 鏉);
+  console.log(`[知识库] 共提取 ${documents.length} 条文档`);
+  console.log(`  - 案例库: ${extractFromCasesLibrary(libraryData).length} 条`);
+  console.log(`  - 历史记录: ${extractFromHistory(historyData).length} 条`);
   
-  // 3. 鎵归噺璁＄畻宓屽叆鍚戦噺
-  console.log('\n[鐭ヨ瘑搴揮 姝ｅ湪璁＄畻宓屽叆鍚戦噺...');
+  // 3. 批量计算嵌入向量
+  console.log('\n[知识库] 正在计算嵌入向量...');
   const texts = documents.map(d => d.text);
   
   try {
     const embeddings = await embedBatch(texts);
     
-    // 4. 娣诲姞鍒板悜閲忓瓨鍌?    store.addBatch(documents.map((doc, idx) => ({
+    // 4. 添加到向量存储
+    store.addBatch(documents.map((doc, idx) => ({
       id: doc.id,
       embedding: embeddings[idx],
       metadata: doc.metadata,
       searchText: doc.searchText,
     })));
     
-    // 5. 淇濆瓨鍒版枃浠?    store.saveToFile(OUTPUT_PATH);
+    // 5. 保存到文件
+    store.saveToFile(OUTPUT_PATH);
     
-    console.log(`\n[鐭ヨ瘑搴揮 宸蹭繚瀛?${store.size} 鏉″悜閲廯);
-    console.log(`[鐭ヨ瘑搴揮 鏂囨湰绱㈠紩: ${store.textIndex.size} 鏉);
-    console.log('=== 澧炲己鐗堢煡璇嗗簱鏋勫缓瀹屾垚 ===\n');
+    console.log(`\n[知识库] 已保存 ${store.size} 条向量`);
+    console.log(`[知识库] 文本索引: ${store.textIndex.size} 条`);
+    console.log('=== 增强版知识库构建完成 ===\n');
     
     return store;
   } catch (error) {
-    console.error('[鐭ヨ瘑搴揮 宓屽叆璁＄畻澶辫触:', error.message);
-    console.log('[鐭ヨ瘑搴揮 灏嗕繚瀛樹笉甯﹀悜閲忕殑鏂囨湰绱㈠紩...');
+    console.error('[知识库] 嵌入计算失败:', error.message);
+    console.log('[知识库] 将保存不带向量的文本索引...');
     store.saveToFile(OUTPUT_PATH);
     return store;
   }
 }
 
-// 濡傛灉鐩存帴杩愯姝よ剼鏈?if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// 如果直接运行此脚本
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   buildEnhancedKnowledgeBase().catch(err => {
-    console.error('[鐭ヨ瘑搴揮 鏋勫缓澶辫触:', err);
+    console.error('[知识库] 构建失败:', err);
     process.exit(1);
   });
 }

@@ -304,9 +304,9 @@ router.get('/cases/charges', (req, res) => {
     const cases = readCasesLibrary();
     const chargeCount = {};
     
-    cases.forEach(case => {
-      if (case.charges) {
-        case.charges.forEach(charge => {
+    cases.forEach(c => {
+      if (c.charges) {
+        c.charges.forEach(charge => {
           chargeCount[charge] = (chargeCount[charge] || 0) + 1;
         });
       }
